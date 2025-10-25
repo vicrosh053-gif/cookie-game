@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cookie Clicker — Simple</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#f59e0b; --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+    }
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#071223 0%, #081026 60%);color:#e6eef6}
+    .wrap{max-width:980px;margin:28px auto;padding:20px;display:grid;grid-template-columns:1fr 360px;gap:18px}
+    header{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between}
+    h1{font-size:20px;margin:0}
+    .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .main{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px}
+
+    .cookie{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 25%, #ffd58a 0%, #ffb347 30%, #b86b0a 65%, #8a4c06 100%);display:grid;place-items:center;position:relative;box-shadow: inset -12px -18px 40px rgba(0,0,0,0.4), 0 10px 30px rgba(0,0,0,0.6);cursor:pointer;transition:transform .08s ease}
+    .cookie:active{transform:scale(.96)}
+    .choc{position:absolute;width:26px;height:18px;background:linear-gradient(180deg,#7a3d09,#5a2806);border-radius:6px;transform:rotate(-18deg);box-shadow:inset -2px -3px 6px rgba(255,255,255,0.06)}
+    .choc:nth-child(1){left:22%;top:34%}
+    .choc:nth-child(2){left:58%;top:20%;width:22px;height:16px}
+    .choc:nth-child(3){left:66%;top:58%;width:18px;height:14px}
+    .cookie-label{font-weight:700;font-size:18px;color:#1b0a00;text-shadow:0 1px 0 rgba(255,255,255,0.2)}
+
+    .stats{display:flex;gap:10px;width:100%;justify-content:space-between}
+    .stat{background:var(--glass);padding:8px 12px;border-radius:10px;flex:1;text-align:center}
+    .stat small{display:block;color:var(--muted);font-size:12px}
+    .stat strong{display:block;font-size:18px}
+
+    .shop{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .item{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);padding:10px;border-radius:10px}
+    .item .left{display:flex;gap:12px;align-items:center}
+    .item button{background:linear-gradient(180deg,var(--accent),#d97706);border:none;padding:8px 12px;border-radius:8px;color:#1b0a00;font-weight:700;cursor:pointer}
+    .item button:disabled{opacity:.35;cursor:not-allowed}
+
+    aside{display:flex;flex-direction:column;gap:12px}
+    .panel{padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
+    footer{grid-column:1 / -1;text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
+
+    .small{font-size:13px;color:var(--muted)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:8px;color:var(--muted);cursor:pointer}
+
+    @media(max-width:880px){.wrap{grid-template-columns:1fr;}.cookie{width:180px;height:180px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Cookie Clicker — лёгкая версия (для GitHub Pages)</h1>
+      <div class="small">Нажмите на печенье или пробел — собирайте печеньки 🍪</div>
+    </header>
+
+    <section class="card main">
+      <div class="cookie" id="cookie">
+        <div class="choc"></div>
+        <div class="choc"></div>
+        <div class="choc"></div>
+        <div class="cookie-label">Нажми!</div>
+      </div>
+
+      <div class="stats" style="width:100%">
+        <div class="stat"><small>Печенек</small><strong id="count">0</strong></div>
+        <div class="stat"><small>Всего кликнуто</small><strong id="total">0</strong></div>
+        <div class="stat"><small>Печенек в сек</small><strong id="cps">0</strong></div>
+      </div>
+
+      <div class="panel" style="width:100%;margin-top:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Печеньки за клик: <strong id="cpc">1</strong></div>
+            <div class="small">Автоклики: <span id="autocount">0</span></div>
+          </div>
+          <div class="controls">
+            <button class="ghost" id="saveBtn">Сохранить</button>
+            <button class="ghost" id="loadBtn">Загрузить</button>
+            <button class="ghost" id="resetBtn">Сброс</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="shop" id="shop">
+        <!-- items rendered by JS -->
+      </div>
+
+    </section>
+
+    <aside>
+      <div class="card panel">
+        <h3 style="margin:0 0 8px 0">Магазин</h3>
+        <div class="small">Покупайте автокликеры и улучшения. Цена растёт с покупками.</div>
+      </div>
+
+      <div class="card panel">
+        <h3 style="margin:0 0 8px 0">Инструкции</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:14px">
+          <li>Клик — печеньки</li>
+          <li>Пробел — тоже клик</li>
+          <li>Сохраняется в LocalStorage автоматически</li>
+        </ul>
+      </div>
+
+      <div class="card panel">
+        <h3 style="margin:0 0 8px 0">Советы</h3>
+        <div class="small">Сначала берите дешёвые автокликеры, потом апгрейды клик-урона.</div>
+      </div>
+    </aside>
+
+    <footer>Скопируйте этот файл в репозиторий GitHub и включите GitHub Pages (branch: main / root)</footer>
+  </div>
+
+  <script>
+    // --- game state & shop setup
+    const state = {
+      cookies: 0,
+      total: 0,
+      cpc: 1, // cookies per click
+      cps: 0, // cookies per second
+      items: [
+        { id: 'cursor', name: 'Курсор', baseCost: 15, cps: 0.1, qty: 0, desc: 'Маленький автокликер'},
+        { id: 'grandma', name: 'Бабуля', baseCost: 120, cps: 1, qty: 0, desc: 'Печёт печеньки медленно'},
+        { id: 'factory', name: 'Фабрика', baseCost: 1500, cps: 10, qty: 0, desc: 'Производит много печенек'},
+      ],
+      upgrades: [
+        { id: 'better-click', name: 'Улучшенный клик', cost: 500, bought:false, effect: ()=> state.cpc *= 2, desc: 'Удваивает печеньки за клик'},
+        { id: 'auto-farm', name: 'Автоферма', cost: 5000, bought:false, effect: ()=> state.items.find(i=>i.id==='grandma').cps *= 2, desc: 'Увеличивает скорость бабулек'}
+      ]
+    }
+
+    // --- helpers
+    const $ = q => document.querySelector(q)
+    const fmt = v => Math.floor(v).toLocaleString('ru-RU')
+
+    // --- render shop
+    function renderShop(){
+      const shop = $('#shop'); shop.innerHTML = '';
+      state.items.forEach(item => {
+        const cost = getCost(item.baseCost, item.qty)
+        const div = document.createElement('div'); div.className='item'
+        div.innerHTML = `<div class="left"><div style="width:54px;height:54;border-radius:10px;background:linear-gradient(180deg,#fff3e0,#ffd08a);display:grid;place-items:center;font-weight:700;color:#6b2f00">${item.qty}</div><div><div style="font-weight:700">${item.name}</div><div class="small">${item.desc}</div></div></div><div style="text-align:right"><div style="font-weight:800">${fmt(cost)}</div><button data-id="${item.id}">Купить</button></div>`
+        shop.appendChild(div)
+      })
+
+      // upgrades
+      state.upgrades.forEach(upg => {
+        if (upg.bought) return;
+        const div = document.createElement('div'); div.className='item'
+        div.innerHTML = `<div class="left"><div style="width:54px;height:54;border-radius:10px;background:linear-gradient(180deg,#eef2ff,#c7d2fe);display:grid;place-items:center;font-weight:700;color:#0b3b6f">U</div><div><div style="font-weight:700">${upg.name}</div><div class="small">${upg.desc}</div></div></div><div style="text-align:right"><div style="font-weight:800">${fmt(upg.cost)}</div><button data-upg="${upg.id}">Купить</button></div>`
+        shop.appendChild(div)
+      })
+
+      // attach listeners
+      document.querySelectorAll('#shop button').forEach(btn => {
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-id')
+          const upg = btn.getAttribute('data-upg')
+          if (id) buyItem(id)
+          if (upg) buyUpgrade(upg)
+        })
+      })
+    }
+
+    function getCost(base, qty){
+      return Math.ceil(base * Math.pow(1.15, qty))
+    }
+
+    // --- buy logic
+    function buyItem(id){
+      const item = state.items.find(i=>i.id===id)
+      const cost = getCost(item.baseCost, item.qty)
+      if (state.cookies >= cost){
+        state.cookies -= cost; item.qty += 1; state.cps += item.cps
+        updateUI(); save()
+        pulseCookie()
+      } else {
+        flash('Недостаточно печенек')
+      }
+    }
+
+    function buyUpgrade(id){
+      const upg = state.upgrades.find(u=>u.id===id)
+      if (upg.bought) return
+      if (state.cookies >= upg.cost){
+        state.cookies -= upg.cost; upg.bought = true; upg.effect(); recalcCps(); updateUI(); save();
+        flash(`Куплено: ${upg.name}`)
+      } else flash('Недостаточно печенек')
+    }
+
+    function recalcCps(){ state.cps = state.items.reduce((s,i)=>s + i.qty * i.cps, 0) }
+
+    // --- clicking & automation
+    const cookieEl = $('#cookie')
+    cookieEl.addEventListener('click', ()=>{ collect(state.cpc) })
+    document.addEventListener('keydown', (e)=>{ if (e.code==='Space'){ e.preventDefault(); cookieEl.classList.add('active'); collect(state.cpc); setTimeout(()=>cookieEl.classList.remove('active'),80)} })
+
+    function collect(amount){ state.cookies += amount; state.total += amount; updateUI(); animateNumber(amount); }
+
+    // auto tick
+    setInterval(()=>{
+      const gain = state.cps/10 // tick 10 times per second for smoothness
+      state.cookies += gain; state.total += gain; updateUI(false)
+    }, 100)
+
+    // --- UI updates
+    function updateUI(full=true){
+      $('#count').textContent = fmt(state.cookies)
+      $('#total').textContent = fmt(state.total)
+      $('#cps').textContent = (Math.round(state.cps*100)/100).toLocaleString('ru-RU')
+      $('#cpc').textContent = state.cpc
+      $('#autocount').textContent = state.items.map(i=>i.qty).reduce((a,b)=>a+b,0)
+      if (full) renderShop()
+    }
+
+    // animation: small floating + number pop
+    function animateNumber(amount){
+      const el = document.createElement('div'); el.textContent = `+${Math.floor(amount)}`; el.style.position='fixed';
+      el.style.left=(window.innerWidth/2 + (Math.random()*80-40))+'px'; el.style.top=(window.innerHeight/2 + (Math.random()*40-20))+'px';
+      el.style.pointerEvents='none'; el.style.fontWeight='700'; el.style.color='var(--accent)'; el.style.zIndex=9999; document.body.appendChild(el);
+      const dx = -40 - Math.random()*120; const dy = -120 - Math.random()*40;
+      el.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],{duration:900, easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish = ()=> el.remove()
+    }
+
+    function pulseCookie(){ cookieEl.animate([{transform:'scale(1)'},{transform:'scale(1.06)'}],{duration:160,fill:'forwards',direction:'alternate'}) }
+
+    function flash(text){ const el = document.createElement('div'); el.textContent=text; el.style.position='fixed'; el.style.bottom='28px'; el.style.left='50%'; el.style.transform='translateX(-50%)'; el.style.padding='8px 14px'; el.style.borderRadius='10px'; el.style.background='rgba(0,0,0,0.6)'; el.style.color='white'; el.style.zIndex=9999; document.body.appendChild(el); setTimeout(()=>el.animate([{opacity:1},{opacity:0}],{duration:800}).onfinish=()=>el.remove(),700) }
+
+    // --- persistence
+    const SAVE_KEY = 'mini-cookie-save-v1'
+    function save(){
+      const payload = JSON.stringify({cookies:state.cookies,total:state.total,cpc:state.cpc,items:state.items.map(i=>({id:i.id,qty:i.qty,cps:i.cps})),upgrades:state.upgrades.map(u=>({id:u.id,bought:u.bought}))})
+      localStorage.setItem(SAVE_KEY,payload)
+    }
+    function load(){
+      const raw = localStorage.getItem(SAVE_KEY); if(!raw) return
+      try{
+        const data = JSON.parse(raw)
+        state.cookies = data.cookies || 0; state.total = data.total || 0; state.cpc = data.cpc || 1
+        data.items?.forEach(d=>{ const it = state.items.find(i=>i.id===d.id); if(it){ it.qty = d.qty||0; it.cps = d.cps||it.cps } })
+        data.upgrades?.forEach(u=>{ const uu = state.upgrades.find(x=>x.id===u.id); if(uu) uu.bought = u.bought })
+        recalcCps(); updateUI()
+      }catch(e){ console.warn('Load failed',e) }
+    }
+
+    // auto-save every 5 seconds
+    setInterval(save, 5000)
+
+    // manual buttons
+    $('#saveBtn').addEventListener('click', ()=>{ save(); flash('Сохранено') })
+    $('#loadBtn').addEventListener('click', ()=>{ load(); flash('Загружено') })
+    $('#resetBtn').addEventListener('click', ()=>{ if(confirm('Сбросить прогресс?')){ localStorage.removeItem(SAVE_KEY); location.reload() } })
+
+    // init
+    load(); renderShop(); updateUI();
+
+    // expose small helper for console debugging
+    window._game = {state, save, load}
+  </script>
+</body>
+</html>
